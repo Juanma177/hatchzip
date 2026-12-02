@@ -13,7 +13,9 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-15
+    # The arm64 macOS runners are often out of capacity; the Intel ones build
+    # the same iPhone app.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
