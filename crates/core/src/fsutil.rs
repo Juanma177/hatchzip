@@ -47,7 +47,7 @@ pub fn fold_name(name: &str) -> String {
 /// file systems ignore case by default, so a path typed in another case is
 /// still the same one there.
 pub fn same_path(a: &Path, b: &Path) -> bool {
-    if cfg!(any(windows, target_os = "macos")) {
+    if cfg!(any(windows, target_os = "macos", target_os = "ios")) {
         a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
     } else {
         a == b

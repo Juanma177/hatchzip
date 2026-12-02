@@ -1,0 +1,27 @@
+[package]
+name = "hatchzip-ios"
+description = "The C interface the HatchZip iOS app calls: hatchzip-core behind a few JSON-returning functions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[lib]
+name = "hatchzip_ios"
+# staticlib for the app; lib so `cargo test` and `cargo check` work anywhere.
+crate-type = ["staticlib", "lib"]
+
+[dependencies]
+hatchzip-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+[features]
+# RAR archives, through UnRAR's C++ source; see hatchzip-core.
+rar = ["hatchzip-core/rar"]
+
+[dev-dependencies]
+zip.workspace = true

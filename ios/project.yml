@@ -1,0 +1,39 @@
+# XcodeGen spec: `xcodegen generate` in this folder writes HatchZip.xcodeproj.
+# The Rust engine must be built first into build/rust/libhatchzip_ios.a
+# (see build.sh, which CI runs).
+name: HatchZip
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.12"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HatchZip:
+    type: application
+    platform: iOS
+    sources:
+      - path: HatchZip
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_NAME: HatchZip
+        # Sideloadly and AltStore replace this with one tied to your Apple ID.
+        PRODUCT_BUNDLE_IDENTIFIER: local.sideload.hatchzip
+        INFOPLIST_FILE: HatchZip/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_OBJC_BRIDGING_HEADER: HatchZip/HatchZip-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../crates/ios/include
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/build/rust
+        # libc++ for the UnRAR C++ code compiled into the Rust library.
+        OTHER_LDFLAGS: -lhatchzip_ios -lc++ -lresolv -framework Security
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Manual
+    scheme: {}

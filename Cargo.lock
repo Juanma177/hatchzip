@@ -2053,6 +2053,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "hatchzip-ios"
+version = "0.1.12"
+dependencies = [
+ "anyhow",
+ "hatchzip-core",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "hatchzip-shell"
 version = "0.1.12"
 dependencies = [

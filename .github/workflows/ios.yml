@@ -1,0 +1,51 @@
+name: iOS
+
+# Builds an unsigned HatchZip.ipa for sideloading. Download it from the run's
+# artifacts, or from the "ios-latest" release, and install it with Sideloadly
+# or AltStore, which sign it with your Apple ID.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ios-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: Build the IPA
+        run: sh ios/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HatchZip-ipa
+          path: ios/build/HatchZip.ipa
+          if-no-files-found: error
+
+      - name: Publish to the ios-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest ios/build/HatchZip.ipa \
+            --title "HatchZip for iOS (unsigned, for sideloading)" \
+            --notes "Built from ${GITHUB_SHA}. Install with Sideloadly or AltStore." \
+            --prerelease

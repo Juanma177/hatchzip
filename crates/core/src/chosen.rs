@@ -38,7 +38,7 @@ fn dir() -> Option<PathBuf> {
     };
     let base = if cfg!(windows) {
         var("LOCALAPPDATA")?.join("HatchZip")
-    } else if cfg!(target_os = "macos") {
+    } else if cfg!(any(target_os = "macos", target_os = "ios")) {
         var("HOME")?.join("Library/Application Support/HatchZip")
     } else {
         var("XDG_STATE_HOME")
